@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Galaxia del Amor 3D 💖</title>
+
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: black;
+        font-family: Arial;
+    }
+
+    #mensaje {
+        position: absolute;
+        top: 40%;
+        width: 100%;
+        text-align: center;
+        color: #ff4da6;
+        font-size: 40px;
+        opacity: 0;
+        transition: 2s;
+    }
+
+    button {
+        padding: 12px 25px;
+        font-size: 18px;
+        margin: 10px;
+        border-radius: 20px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .si {
+        background: #ff4da6;
+        color: white;
+    }
+
+    .no {
+        background: gray;
+        color: white;
+        position: absolute;
+    }
+
+</style>
+</head>
+<body>
+
+<div id="mensaje">
+    ¿Quieres ser mi novia? 💖<br>
+    <button class="si" onclick="aceptar()">Sí 💕</button>
+    <button class="no" onmouseover="escapar(this)">No 😢</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+let scene = new THREE.Scene();
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+let renderer = new THREE.WebGLRenderer();
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// Estrellas
+let estrellas = [];
+let geometry = new THREE.SphereGeometry(0.1, 8, 8);
+let material = new THREE.MeshBasicMaterial({color: 0xffffff});
+
+for (let i = 0; i < 1000; i++) {
+    let star = new THREE.Mesh(geometry, material);
+    star.position.set(
+        (Math.random()-0.5)*100,
+        (Math.random()-0.5)*100,
+        (Math.random()-0.5)*100
+    );
+    scene.add(star);
+    estrellas.push(star);
+}
+
+// Corazones
+let corazones = [];
+let heartShape = new THREE.Shape();
+
+heartShape.moveTo(0, 0);
+heartShape.bezierCurveTo(0, 0, -0.5, -0.5, -1, 0.3);
+heartShape.bezierCurveTo(-1.5, 1, 0, 2, 0, 2);
+heartShape.bezierCurveTo(0, 2, 1.5, 1, 1, 0.3);
+heartShape.bezierCurveTo(0.5, -0.5, 0, 0, 0, 0);
+
+let heartGeo = new THREE.ShapeGeometry(heartShape);
+let heartMat = new THREE.MeshBasicMaterial({color: 0xff4da6});
+
+for (let i = 0; i < 20; i++) {
+    let heart = new THREE.Mesh(heartGeo, heartMat);
+    heart.position.set(
+        (Math.random()-0.5)*20,
+        (Math.random()-0.5)*20,
+        (Math.random()-0.5)*20
+    );
+    scene.add(heart);
+    corazones.push(heart);
+}
+
+camera.position.z = 5;
+
+let recogidos = 0;
+
+// Movimiento con mouse
+document.addEventListener("mousemove", (e) => {
+    camera.position.x = (e.clientX / window.innerWidth - 0.5) * 10;
+    camera.position.y = -(e.clientY / window.innerHeight - 0.5) * 10;
+});
+
+// Animación
+function animate() {
+    requestAnimationFrame(animate);
+
+    estrellas.forEach(star => {
+        star.position.z += 0.2;
+        if (star.position.z > 5) star.position.z = -50;
+    });
+
+   for (let i = corazones.length - 1; i >= 0; i--) {
+    let c = corazones[i];
+
+    c.rotation.x += 0.02;
+    c.rotation.y += 0.02;
+
+    let dx = c.position.x - camera.position.x;
+    let dy = c.position.y - camera.position.y;
+
+    if (Math.sqrt(dx*dx + dy*dy) < 1.5) {
+        scene.remove(c);
+        corazones.splice(i, 1);
+        recogidos++;
+    }
+}
+
+    if (corazones.lwngth=== 0) {
+        document.getElementById("mensaje").style.opacity = 1;
+    }
+
+    renderer.render(scene, camera);
+}
+    
+animate();
+    
+setTimeout(() => {
+    document.getElementById("mensaje").style.opacity = 1;
+}, 3000);
+    
+// Botón no se escapa
+function escapar(btn) {
+    btn.style.top = Math.random()*window.innerHeight + "px";
+    btn.style.left = Math.random()*window.innerWidth + "px";
+}
+
+// Respuesta
+function aceptar() {
+    document.body.innerHTML = "<h1 style='color:#ff4da6; text-align:center; margin-top:20%;'>💖 Ahora somos novios 💖</h1>";
+}
+
+</script>
+
+</body>
+</html>
